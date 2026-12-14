@@ -4,7 +4,7 @@ import type { ImageMetadata } from 'astro';
  * Team members shown on /team.
  *
  * To add a real person:
- *   1. Put the photo in src/assets/team/ (landscape works best, at least 1600px wide).
+ *   1. Put the photo in src/assets/team/ (portrait works best, 3:4, at least 900 × 1200 px).
  *   2. Import it at the top of this file:  import jane from '../assets/team/jane.jpg';
  *   3. Fill in the member:  { name: 'Jane Doe', role: 'Chair', summary: '...', photo: jane }
  *

@@ -41,10 +41,6 @@ import { TEAM_SECTIONS } from '../data/team';
             </ul>
             <p>On top of that, we host interviews with current leaders and pioneers in the AI landscape. Feel free to reach out if you're having an interesting research-topic.</p>
 
-            <h3>Join us</h3>
-            <p>
-                Whether you're a master's student training models for your thesis or a first-year who just wrote their first PyTorch training loop, you're welcome here. Check out our <a href="/events">Events</a> page to see when we're meeting next.
-            </p>
         </div>
 
         <section class="meet-intro reveal-on-scroll" aria-labelledby="meet-the-team">
@@ -61,6 +57,13 @@ import { TEAM_SECTIONS } from '../data/team';
         </section>
 
         {TEAM_SECTIONS.map((section) => <TeamCarousel section={section} />)}
+
+        <div class="prose join-block reveal-on-scroll">
+            <h3>Join us</h3>
+            <p>
+                Whether you're a master's student training models for your thesis or a first-year who just wrote their first PyTorch training loop, you're welcome here. Check out our <a href="/events">Events</a> page to see when we're meeting next.
+            </p>
+        </div>
     </article>
 </BaseLayout>
 
@@ -108,6 +111,12 @@ import { TEAM_SECTIONS } from '../data/team';
     }
     .prose strong {
         color: var(--black);
+    }
+
+    .join-block {
+        margin-top: 5rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border-subtle);
     }
 
     /* ---------- Meet the team ---------- */
