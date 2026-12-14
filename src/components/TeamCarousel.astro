@@ -381,7 +381,8 @@ const { section } = Astro.props;
         max-height: 12em;
         opacity: 1;
         transform: none;
-        transition-delay: 0.15s;
+        /* Opening is slower than closing */
+        transition: max-height 1.1s var(--ease-out) 0.25s, opacity 0.8s ease 0.25s, transform 1.1s var(--ease-out) 0.25s;
     }
     .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-name {
         font-size: 1.75rem;
@@ -406,7 +407,8 @@ const { section } = Astro.props;
             max-height: 12em;
             opacity: 1;
             transform: none;
-            transition-delay: 0.15s;
+            /* Opening is slower than closing */
+            transition: max-height 1.1s var(--ease-out) 0.25s, opacity 0.8s ease 0.25s, transform 1.1s var(--ease-out) 0.25s;
         }
         .member-card:hover .member-name {
             font-size: 1.75rem;
