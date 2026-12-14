@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import TeamCarousel from '../components/TeamCarousel.astro';
 import { ORGANIZATION, SITE_TITLE } from '../consts';
+import { TEAM_SECTIONS } from '../data/team';
 ---
 
 <BaseLayout
@@ -44,6 +46,21 @@ import { ORGANIZATION, SITE_TITLE } from '../consts';
                 Whether you're a master's student training models for your thesis or a first-year who just wrote their first PyTorch training loop, you're welcome here. Check out our <a href="/events">Events</a> page to see when we're meeting next.
             </p>
         </div>
+
+        <section class="meet-intro reveal-on-scroll" aria-labelledby="meet-the-team">
+            <p class="eyebrow">Meet the team</p>
+            <h2 id="meet-the-team">The people who calculate</h2>
+            <p class="meet-lead">Swipe or use the arrows to meet everyone in a team. Scroll down for the next team.</p>
+            <nav class="meet-chips" aria-label="Jump to a team">
+                {TEAM_SECTIONS.map((section) => (
+                    <a href={`#${section.id}`} class:list={['chip', `chip--${section.tone}`]}>
+                        <span class="chip-num">{section.number}</span>{section.title}
+                    </a>
+                ))}
+            </nav>
+        </section>
+
+        {TEAM_SECTIONS.map((section) => <TeamCarousel section={section} />)}
     </article>
 </BaseLayout>
 
@@ -91,5 +108,80 @@ import { ORGANIZATION, SITE_TITLE } from '../consts';
     }
     .prose strong {
         color: var(--black);
+    }
+
+    /* ---------- Meet the team ---------- */
+    :global(html) {
+        scroll-behavior: smooth;
+    }
+    .meet-intro {
+        margin-top: 5rem;
+        padding-top: 3rem;
+        border-top: 1px solid var(--border-subtle);
+    }
+    .eyebrow {
+        margin: 0 0 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+    }
+    .meet-intro h2 {
+        font-size: clamp(2rem, 5vw, 2.8rem);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.75rem;
+    }
+    .meet-lead {
+        font-size: 1.05rem;
+        color: var(--text-muted);
+        margin-bottom: 1.5rem;
+    }
+    .meet-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+    .chip {
+        --tone: #453FFE;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0 1.1rem;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: var(--bg-card);
+        backdrop-filter: blur(8px);
+        color: var(--text-heading);
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, color 0.3s, border-color 0.3s;
+    }
+    .chip--warm {
+        --tone: #C2410C;
+    }
+    .chip-num {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        color: var(--tone);
+        transition: color 0.3s;
+    }
+    .chip:hover {
+        background: var(--tone);
+        border-color: var(--tone);
+        color: #fff;
+        transform: translateY(-3px);
+    }
+    .chip:hover .chip-num {
+        color: #fff;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        :global(html) {
+            scroll-behavior: auto;
+        }
+        .chip:hover {
+            transform: none;
+        }
     }
 </style>
