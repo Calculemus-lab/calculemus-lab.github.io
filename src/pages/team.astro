@@ -2,7 +2,42 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TeamCarousel from '../components/TeamCarousel.astro';
 import { ORGANIZATION, SITE_TITLE } from '../consts';
-import { TEAM_SECTIONS } from '../data/team';
+
+// Team members per section. To add a real person:
+//   1. Put a portrait photo (3:4, at least 900 x 1200 px) in src/assets/team/.
+//   2. Import it here:  import jane from '../assets/team/jane.jpg';
+//   3. Fill in the member:  { name: 'Jane Doe', role: 'Chair', summary: '...', photo: jane }
+// Members without a photo get a neutral placeholder.
+const placeholder = {
+    name: '[Name]',
+    role: '[Role]',
+    summary: '[Short description of this team member. Two or three sentences work best.]',
+};
+
+const teamSections = [
+    {
+        id: 'leaders',
+        number: '01',
+        title: 'Team leaders',
+        description: '[One line about what the team leaders do.]',
+        members: [placeholder, placeholder],
+    },
+    {
+        id: 'community',
+        number: '02',
+        title: 'Community branch',
+        description: '[One line about the Community branch.]',
+        warm: true,
+        members: [placeholder, placeholder, placeholder, placeholder],
+    },
+    {
+        id: 'ai-engineering',
+        number: '03',
+        title: 'AI Engineering branch',
+        description: '[One line about the AI Engineering branch.]',
+        members: [placeholder, placeholder, placeholder, placeholder],
+    },
+];
 ---
 
 <BaseLayout
@@ -48,15 +83,15 @@ import { TEAM_SECTIONS } from '../data/team';
             <h2 id="meet-the-team">The people who calculate</h2>
             <p class="meet-lead">Swipe or use the arrows to meet everyone in a team. Scroll down for the next team.</p>
             <nav class="meet-chips" aria-label="Jump to a team">
-                {TEAM_SECTIONS.map((section) => (
-                    <a href={`#${section.id}`} class:list={['chip', `chip--${section.tone}`]}>
+                {teamSections.map((section) => (
+                    <a href={`#${section.id}`} class:list={['chip', { warm: section.warm }]}>
                         <span class="chip-num">{section.number}</span>{section.title}
                     </a>
                 ))}
             </nav>
         </section>
 
-        {TEAM_SECTIONS.map((section) => <TeamCarousel section={section} />)}
+        {teamSections.map((section) => <TeamCarousel section={section} />)}
 
         <div class="prose join-block reveal-on-scroll">
             <h3>Join us</h3>
@@ -119,7 +154,7 @@ import { TEAM_SECTIONS } from '../data/team';
         border-top: 1px solid var(--border-subtle);
     }
 
-    /* ---------- Meet the team ---------- */
+    /* Meet the team */
     :global(html) {
         scroll-behavior: smooth;
     }
@@ -129,12 +164,16 @@ import { TEAM_SECTIONS } from '../data/team';
         border-top: 1px solid var(--border-subtle);
     }
     .eyebrow {
-        margin: 0 0 0.5rem;
-        font-size: 0.8rem;
+        display: inline-block;
+        font-size: 0.85rem;
         font-weight: 600;
-        letter-spacing: 0.14em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--accent);
+        background: var(--accent-glow);
+        padding: 0.3em 0.8em;
+        border-radius: 999px;
+        margin-bottom: 1rem;
     }
     .meet-intro h2 {
         font-size: clamp(2rem, 5vw, 2.8rem);
@@ -152,7 +191,7 @@ import { TEAM_SECTIONS } from '../data/team';
         gap: 0.6rem;
     }
     .chip {
-        --tone: #453FFE;
+        --tone: var(--accent);
         display: inline-flex;
         align-items: center;
         gap: 0.5rem;
@@ -167,7 +206,7 @@ import { TEAM_SECTIONS } from '../data/team';
         font-weight: 500;
         transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s, color 0.3s, border-color 0.3s;
     }
-    .chip--warm {
+    .chip.warm {
         --tone: #C2410C;
     }
     .chip-num {
