@@ -224,8 +224,8 @@ import HeaderLink from './HeaderLink.astro';
         const menu = document.getElementById('nav-menu');
 
         if (toggle && menu) {
-            const newToggle = toggle.cloneNode(true);
-            toggle.parentNode.replaceChild(newToggle, toggle);
+            const newToggle = toggle.cloneNode(true) as HTMLElement;
+            toggle.parentNode?.replaceChild(newToggle, toggle);
 
             newToggle.addEventListener('click', () => {
                 const isExpanded = newToggle.getAttribute('aria-expanded') === 'true';
