@@ -60,7 +60,7 @@ const { section } = Astro.props;
                                 src={member.photo}
                                 alt={`Portrait of ${member.name}`}
                                 widths={[320, 480, 640, 960]}
-                                sizes="(max-width: 720px) 80vw, 460px"
+                                sizes="(max-width: 720px) 72vw, 360px"
                                 class="member-photo"
                                 style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
                                 draggable="false"
@@ -104,9 +104,9 @@ const { section } = Astro.props;
     .team-carousel {
         --tone: var(--accent);
         --tone-soft: rgba(69, 63, 254, 0.12);
+        /* Cards keep a 12:17 shape (240 x 340) when closed and when open */
         --card-w: 240px;
-        --card-open-w: 460px;
-        --card-h: 340px;
+        --card-open-w: 360px;
         --gap: 20px;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
         position: relative;
@@ -214,12 +214,18 @@ const { section } = Astro.props;
         -webkit-user-select: none;
         user-select: none;
     }
+    /*
+     * The row is always as tall as an open card, and cards sit in its middle.
+     * So a card can grow in both directions without moving the rest of the page.
+     */
     .member-row {
         list-style: none;
         margin: 0 auto;
         padding: 0;
         width: max-content;
+        min-height: calc(var(--card-open-w) * 17 / 12);
         display: flex;
+        align-items: center;
         gap: var(--gap);
     }
 
@@ -227,7 +233,7 @@ const { section } = Astro.props;
     .member-card {
         flex: 0 0 auto;
         width: var(--card-w);
-        height: var(--card-h);
+        aspect-ratio: 12 / 17;
         border-radius: 24px;
         cursor: pointer;
         transition: width 0.6s var(--ease-out);
@@ -396,7 +402,7 @@ const { section } = Astro.props;
         transition-delay: 0.15s;
     }
     .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-name {
-        font-size: 1.9rem;
+        font-size: 1.75rem;
     }
     .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-shade::after {
         opacity: 1;
@@ -425,7 +431,7 @@ const { section } = Astro.props;
             transition-delay: 0.15s;
         }
         .member-card:hover .member-name {
-            font-size: 1.9rem;
+            font-size: 1.75rem;
         }
         .member-card:hover .member-shade::after {
             opacity: 1;
@@ -471,8 +477,7 @@ const { section } = Astro.props;
     @media (max-width: 720px) {
         .team-carousel {
             --card-w: 200px;
-            --card-open-w: min(300px, 80vw);
-            --card-h: 300px;
+            --card-open-w: min(280px, 72vw);
             --gap: 14px;
         }
         .carousel-header {
