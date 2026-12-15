@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TeamCarousel from '../components/TeamCarousel.astro';
 import { ORGANIZATION, SITE_TITLE } from '../consts';
+import andreiOprescu from '../assets/team/andrei-oprescu.jpg';
 
 // Team members per section. To add a real person:
 //   1. Put a portrait photo (3:4, at least 900 x 1200 px) in src/assets/team/.
@@ -31,8 +32,9 @@ const teamSections = [
         members: [
             {
                 name: 'Andrei Oprescu',
-                role: 'MSc Computer Science with Business Studies',
-                summary: 'Interested in AI and large language models. Wants to organize debating events on AI topics. Favorite paper: "Attention Is All You Need". "If I were a neural network, I\'d be Opus 6.7."',
+                role: 'External Coordinator',
+                summary: 'MSc Computer Science with Business Studies. Interested in AI and large language models. Wants to organize debating events on AI topics. Favorite paper: "Attention Is All You Need". "If I were a neural network, I\'d be Opus 6.7."',
+                photo: andreiOprescu,
             },
             placeholder,
             placeholder,
