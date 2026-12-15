@@ -50,42 +50,44 @@ const { section } = Astro.props;
         </div>
     </div>
 
-    <div class="member-track">
+    <div class="member-track" tabindex="0" aria-label={`${section.title}: scroll sideways to see everyone`}>
         <ul class="member-row" aria-label={`${section.title} members`}>
             {section.members.map((member, i) => (
-                <li class="member-card" style={`--i: ${i}`} tabindex="0">
-                    <article class="member-card-inner">
-                        {member.photo ? (
-                            <Image
-                                src={member.photo}
-                                alt={`Portrait of ${member.name}`}
-                                widths={[320, 480, 640, 960]}
-                                sizes="(max-width: 720px) 72vw, 360px"
-                                class="member-photo"
-                                style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
-                                draggable="false"
-                            />
-                        ) : (
-                            <div class="photo-placeholder" aria-hidden="true">
-                                <svg viewBox="0 0 64 64" width="72" height="72">
-                                    <circle cx="32" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
-                                    <path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
-                                </svg>
-                                <span>Photo coming soon</span>
+                <li class="member-card" style={`--i: ${i}`}>
+                    <article>
+                        <div class="member-photo-frame">
+                            {member.photo ? (
+                                <Image
+                                    src={member.photo}
+                                    alt={`Portrait of ${member.name}`}
+                                    widths={[320, 480, 640]}
+                                    sizes="(max-width: 720px) 220px, 260px"
+                                    class="member-photo"
+                                    style={member.photoPosition ? `object-position: ${member.photoPosition}` : undefined}
+                                    draggable="false"
+                                />
+                            ) : (
+                                <div class="photo-placeholder" aria-hidden="true">
+                                    <svg viewBox="0 0 64 64" width="72" height="72">
+                                        <circle cx="32" cy="24" r="11" fill="none" stroke="currentColor" stroke-width="2"></circle>
+                                        <path d="M12 56c2-11 10-17 20-17s18 6 20 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+                                    </svg>
+                                    <span>Photo coming soon</span>
+                                </div>
+                            )}
+                            <div class="member-shade" aria-hidden="true"></div>
+                            <div class="member-text">
+                                <span class="member-role">{member.role}</span>
+                                <h4 class="member-name">{member.name}</h4>
                             </div>
-                        )}
-                        <div class="member-shade" aria-hidden="true"></div>
-                        <div class="member-text">
-                            <span class="member-role">{member.role}</span>
-                            <h4 class="member-name">{member.name}</h4>
-                            <div class="member-more">
-                                <p class="member-summary">{member.summary}</p>
-                                {member.linkedin && (
-                                    <a class="member-link" href={member.linkedin} target="_blank" rel="noopener">
-                                        LinkedIn <span aria-hidden="true">→</span>
-                                    </a>
-                                )}
-                            </div>
+                        </div>
+                        <div class="member-more">
+                            <p class="member-summary">{member.summary}</p>
+                            {member.linkedin && (
+                                <a class="member-link" href={member.linkedin} target="_blank" rel="noopener">
+                                    LinkedIn <span aria-hidden="true">→</span>
+                                </a>
+                            )}
                         </div>
                     </article>
                 </li>
@@ -101,13 +103,10 @@ const { section } = Astro.props;
     .team-carousel {
         --tone: var(--accent);
         --tone-soft: rgba(69, 63, 254, 0.12);
-        /* Cards keep a 12:17 shape (240 x 340) when closed and when open */
-        --card-w: 240px;
-        --card-open-w: 360px;
-        --gap: 20px;
+        /* Photos keep a 12:17 shape; the description sits below at the same width */
+        --card-w: 260px;
+        --gap: 28px;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-        /* Softer curve for the description, so it moves at an even, slow pace */
-        --ease-gentle: cubic-bezier(0.33, 1, 0.68, 1);
         position: relative;
         width: 100vw;
         margin-left: calc(50% - 50vw);
@@ -190,10 +189,12 @@ const { section } = Astro.props;
         cursor: default;
     }
     .arrow-button:focus-visible,
-    .member-card:focus-visible {
+    .member-track:focus-visible {
         outline: 3px solid var(--tone);
         outline-offset: 4px;
     }
+
+    /* Track: scrolls sideways; the row inside is centred when it fits */
 
     /* Track: scrolls sideways; the row inside is centred when it fits */
     .member-track {
@@ -201,6 +202,7 @@ const { section } = Astro.props;
         overscroll-behavior-x: contain;
         scrollbar-width: none;
         padding: 12px 24px 32px;
+        border-radius: 24px;
     }
     .member-track::-webkit-scrollbar {
         display: none;
@@ -213,64 +215,49 @@ const { section } = Astro.props;
         -webkit-user-select: none;
         user-select: none;
     }
-    /*
-     * The row is always as tall as an open card, and cards sit in its middle.
-     * So a card can grow in both directions without moving the rest of the page.
-     */
     .member-row {
         list-style: none;
         margin: 0 auto;
         padding: 0;
         width: max-content;
-        min-height: calc(var(--card-open-w) * 17 / 12);
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: var(--gap);
     }
 
-    /* Card */
+    /* Card: photo on top, description below. Fixed size: nothing grows on hover. */
     .member-card {
         flex: 0 0 auto;
         width: var(--card-w);
-        aspect-ratio: 12 / 17;
-        border-radius: 24px;
-        cursor: pointer;
-        transition: width 0.6s var(--ease-out);
+        /* Entrance: cards rise in one after another */
+        opacity: 0;
+        translate: 0 40px;
+        transition:
+            opacity 0.8s var(--ease-out) calc(var(--i) * 80ms + 100ms),
+            translate 1s var(--ease-out) calc(var(--i) * 80ms + 100ms);
     }
-    .member-card-inner {
+    .team-carousel.entered .member-card {
+        opacity: 1;
+        translate: 0 0;
+    }
+    .member-photo-frame {
         position: relative;
-        height: 100%;
-        margin: 0;
+        aspect-ratio: 12 / 17;
         border-radius: 24px;
         overflow: hidden;
         background: #1e293b;
         isolation: isolate;
         box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.55);
-        /* Entrance: cards rise in one after another */
-        opacity: 0;
-        translate: 0 40px;
-        transition:
-            transform 0.5s var(--ease-out),
-            filter 0.5s var(--ease-out),
-            box-shadow 0.5s var(--ease-out),
-            opacity 0.8s var(--ease-out) calc(var(--i) * 80ms + 100ms),
-            translate 1s var(--ease-out) calc(var(--i) * 80ms + 100ms);
     }
-    .team-carousel.entered .member-card-inner {
-        opacity: 1;
-        translate: 0 0;
-    }
-
-    .member-card-inner :global(.member-photo),
+    .member-photo-frame :global(.member-photo),
     .photo-placeholder {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         z-index: -2;
-        transition: transform 1.2s var(--ease-out);
     }
-    .member-card-inner :global(.member-photo) {
+    .member-photo-frame :global(.member-photo) {
         object-fit: cover;
         border-radius: 0;
     }
@@ -292,7 +279,7 @@ const { section } = Astro.props;
             #1e293b;
     }
 
-    /* The fade starts where the text starts, and grows when the card opens */
+    /* The fade starts where the name starts */
     .member-shade {
         position: absolute;
         inset: 0;
@@ -304,21 +291,6 @@ const { section } = Astro.props;
             rgba(15, 23, 42, 0) 45%
         );
     }
-    .member-shade::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-            to top,
-            rgba(15, 23, 42, 0.95) 0%,
-            rgba(15, 23, 42, 0.88) 45%,
-            rgba(15, 23, 42, 0.55) 65%,
-            rgba(15, 23, 42, 0) 82%
-        );
-        opacity: 0;
-        transition: opacity 0.5s var(--ease-out);
-    }
-
     .member-text {
         position: absolute;
         left: 0;
@@ -346,87 +318,31 @@ const { section } = Astro.props;
         font-size: 1.4rem;
         line-height: 1.1;
         letter-spacing: -0.02em;
-        transition: font-size 0.5s var(--ease-out);
     }
 
-    /* Description: hidden until the card opens. Fixed width, so the text does not re-wrap while the card grows. */
+    /* Description: always visible, below the photo, with a short line in the branch colour */
     .member-more {
-        width: calc(var(--card-open-w) - 40px);
-        max-height: 0;
-        overflow: hidden;
-        opacity: 0;
-        transform: translateY(24px);
-        transition: max-height 0.6s var(--ease-out), opacity 0.3s ease, transform 0.6s var(--ease-out);
+        padding: 16px 4px 0;
+    }
+    .member-more::before {
+        content: '';
+        display: block;
+        width: 28px;
+        height: 3px;
+        margin-bottom: 12px;
+        border-radius: 3px;
+        background: var(--tone);
     }
     .member-summary {
-        margin: 4px 0 8px;
-        color: #e2e8f0;
-        font-size: 0.95rem;
-        line-height: 1.55;
+        margin: 0 0 8px;
+        color: var(--text-body);
+        font-size: 0.92rem;
+        line-height: 1.6;
     }
     .member-link {
-        color: #c7c5ff;
+        color: var(--tone);
         font-weight: 600;
         font-size: 0.9rem;
-    }
-    .member-link:hover {
-        color: #fff;
-    }
-
-    /*
-     * Open card: keyboard focus, a tap on touch screens (.open, set by the script),
-     * or hover with a mouse (in the media query below).
-     */
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) {
-        width: var(--card-open-w);
-    }
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-more {
-        max-height: 20rem;
-        opacity: 1;
-        transform: none;
-        /* Opening is slower than closing */
-        transition: max-height 1.6s var(--ease-gentle) 0.25s, opacity 1.2s ease 0.25s, transform 1.6s var(--ease-gentle) 0.25s;
-    }
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-name {
-        font-size: 1.75rem;
-    }
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-shade::after {
-        opacity: 1;
-    }
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) :global(.member-photo),
-    .member-card:is(:focus-visible, :has(:focus-visible), .open) .photo-placeholder {
-        transform: scale(1.06);
-    }
-
-    @media (hover: hover) {
-        .member-card:hover {
-            width: var(--card-open-w);
-        }
-        .member-card:hover .member-card-inner {
-            transform: translateY(-6px);
-            box-shadow: 0 34px 60px -28px rgba(15, 23, 42, 0.65);
-        }
-        .member-card:hover .member-more {
-            max-height: 20rem;
-            opacity: 1;
-            transform: none;
-            /* Opening is slower than closing */
-            transition: max-height 1.6s var(--ease-gentle) 0.25s, opacity 1.2s ease 0.25s, transform 1.6s var(--ease-gentle) 0.25s;
-        }
-        .member-card:hover .member-name {
-            font-size: 1.75rem;
-        }
-        .member-card:hover .member-shade::after {
-            opacity: 1;
-        }
-        .member-card:hover :global(.member-photo),
-        .member-card:hover .photo-placeholder {
-            transform: scale(1.06);
-        }
-        /* The other cards step back while one is open */
-        .member-row:has(.member-card:hover) .member-card:not(:hover) .member-card-inner {
-            filter: brightness(0.75) saturate(0.7);
-        }
     }
 
     /* Progress bar, only when the row scrolls */
@@ -455,9 +371,8 @@ const { section } = Astro.props;
     /* Phones */
     @media (max-width: 720px) {
         .team-carousel {
-            --card-w: 200px;
-            --card-open-w: min(280px, 72vw);
-            --gap: 14px;
+            --card-w: 220px;
+            --gap: 18px;
         }
         .carousel-header {
             padding: 0 16px;
@@ -471,37 +386,19 @@ const { section } = Astro.props;
         .team-carousel.scrollable .progress-track {
             width: calc(100% - 32px);
         }
-        .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-name {
-            font-size: 1.5rem;
+        .member-name {
+            font-size: 1.25rem;
         }
         .member-summary {
-            font-size: 0.85rem;
-            line-height: 1.45;
-        }
-        /* The open card is small here, so the text goes higher: the fade goes higher too */
-        .member-shade::after {
-            background: linear-gradient(
-                to top,
-                rgba(15, 23, 42, 0.95) 0%,
-                rgba(15, 23, 42, 0.9) 62%,
-                rgba(15, 23, 42, 0.6) 82%,
-                rgba(15, 23, 42, 0.15) 100%
-            );
+            font-size: 0.88rem;
+            line-height: 1.5;
         }
     }
 
-    /* Less motion: cards still open, but without movement */
+    /* Less motion: no entrance movement */
     @media (prefers-reduced-motion: reduce) {
-        .member-card,
-        .member-card-inner,
-        .member-card-inner :global(.member-photo),
-        .photo-placeholder,
-        .member-more,
-        .member-name {
+        .member-card {
             transition: none !important;
-            transform: none !important;
-        }
-        .member-card-inner {
             opacity: 1;
             translate: none;
         }
@@ -510,14 +407,13 @@ const { section } = Astro.props;
 
 <script>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const noHover = window.matchMedia('(hover: none)');
 
     function setupCarousel(root: HTMLElement) {
         if (root.classList.contains('ready')) return;
 
         const track = root.querySelector<HTMLElement>('.member-track')!;
         const row = root.querySelector<HTMLElement>('.member-row')!;
-        const cards = Array.from(root.querySelectorAll<HTMLElement>('.member-card'));
+        const firstCard = root.querySelector<HTMLElement>('.member-card');
         const prev = root.querySelector<HTMLButtonElement>('.prev')!;
         const next = root.querySelector<HTMLButtonElement>('.next')!;
         const progress = root.querySelector<HTMLElement>('.progress-fill')!;
@@ -532,25 +428,12 @@ const { section } = Astro.props;
             progress.style.setProperty('--progress', max > 0 ? (track.scrollLeft / max).toFixed(3) : '1');
         }
 
-        const step = () => (cards[0]?.offsetWidth ?? 240) * 2;
+        const step = () => (firstCard?.offsetWidth ?? 260) * 2;
         prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: behavior() }));
         next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: behavior() }));
         track.addEventListener('scroll', update, { passive: true });
         new ResizeObserver(update).observe(row);
         new ResizeObserver(update).observe(track);
-
-        // Touch screens have no hover: a tap opens a card (and closes the others)
-        cards.forEach((card) => {
-            card.addEventListener('click', (e) => {
-                if (!noHover.matches || (e.target as HTMLElement).closest('a')) return;
-                const isOpen = card.classList.contains('open');
-                cards.forEach((other) => other.classList.remove('open'));
-                if (!isOpen) {
-                    card.classList.add('open');
-                    setTimeout(() => card.scrollIntoView({ behavior: behavior(), block: 'nearest', inline: 'nearest' }), 350);
-                }
-            });
-        });
 
         // Click-and-drag to scroll for mouse users
         let dragStartX = 0;

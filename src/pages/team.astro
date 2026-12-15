@@ -157,7 +157,7 @@ const teamSections = [
         <section class="meet-intro reveal-on-scroll" aria-labelledby="meet-the-team">
             <p class="eyebrow">Meet the team</p>
             <h2 id="meet-the-team">The people who calculate</h2>
-            <p class="meet-lead">Hover over a card, or tap it, to read more about each person.</p>
+            <p class="meet-lead">Get to know the people behind {ORGANIZATION.name}, branch by branch.</p>
             <nav class="meet-chips" aria-label="Jump to a team">
                 {teamSections.map((section) => (
                     <a href={`#${section.id}`} class:list={['chip', { warm: section.warm }]}>
