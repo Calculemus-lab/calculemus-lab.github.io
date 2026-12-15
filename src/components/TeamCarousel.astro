@@ -53,9 +53,9 @@ const { section } = Astro.props;
     <div class="member-track" tabindex="0" aria-label={`${section.title}: scroll sideways to see everyone`}>
         <ul class="member-row" aria-label={`${section.title} members`}>
             {section.members.map((member, i) => (
-                <li class="member-card" style={`--i: ${i}`}>
-                    <article>
-                        <div class="member-photo-frame">
+                <li class="member-card" style={`--i: ${i}`} tabindex="0">
+                    <article class="member-flip">
+                        <div class="member-face member-front">
                             {member.photo ? (
                                 <Image
                                     src={member.photo}
@@ -81,7 +81,9 @@ const { section } = Astro.props;
                                 <h4 class="member-name">{member.name}</h4>
                             </div>
                         </div>
-                        <div class="member-more">
+                        <div class="member-face member-back">
+                            <span class="member-role" aria-hidden="true">{member.role}</span>
+                            <p class="member-back-name" aria-hidden="true">{member.name}</p>
                             <p class="member-summary">{member.summary}</p>
                             {member.linkedin && (
                                 <a class="member-link" href={member.linkedin} target="_blank" rel="noopener">
@@ -103,7 +105,7 @@ const { section } = Astro.props;
     .team-carousel {
         --tone: var(--accent);
         --tone-soft: rgba(69, 63, 254, 0.12);
-        /* Photos keep a 12:17 shape; the description sits below at the same width */
+        /* Cards keep a 12:17 shape. Photo on the front, description on the back. */
         --card-w: 260px;
         --gap: 28px;
         --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -189,7 +191,8 @@ const { section } = Astro.props;
         cursor: default;
     }
     .arrow-button:focus-visible,
-    .member-track:focus-visible {
+    .member-track:focus-visible,
+    .member-card:focus-visible {
         outline: 3px solid var(--tone);
         outline-offset: 4px;
     }
@@ -225,10 +228,14 @@ const { section } = Astro.props;
         gap: var(--gap);
     }
 
-    /* Card: photo on top, description below. Fixed size: nothing grows on hover. */
+    /* Card: a fixed-size flip card. Hover (or tap, or keyboard focus) turns it around. */
     .member-card {
         flex: 0 0 auto;
         width: var(--card-w);
+        aspect-ratio: 12 / 17;
+        border-radius: 24px;
+        perspective: 1400px;
+        cursor: pointer;
         /* Entrance: cards rise in one after another */
         opacity: 0;
         translate: 0 40px;
@@ -240,16 +247,27 @@ const { section } = Astro.props;
         opacity: 1;
         translate: 0 0;
     }
-    .member-photo-frame {
+    .member-flip {
         position: relative;
-        aspect-ratio: 12 / 17;
+        height: 100%;
+        margin: 0;
+        transform-style: preserve-3d;
+        transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1);
+    }
+    .member-face {
+        position: absolute;
+        inset: 0;
         border-radius: 24px;
         overflow: hidden;
-        background: #1e293b;
-        isolation: isolate;
+        -webkit-backface-visibility: hidden;
+        backface-visibility: hidden;
         box-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.55);
     }
-    .member-photo-frame :global(.member-photo),
+    .member-front {
+        background: #1e293b;
+        isolation: isolate;
+    }
+    .member-front :global(.member-photo),
     .photo-placeholder {
         position: absolute;
         inset: 0;
@@ -257,7 +275,7 @@ const { section } = Astro.props;
         height: 100%;
         z-index: -2;
     }
-    .member-photo-frame :global(.member-photo) {
+    .member-front :global(.member-photo) {
         object-fit: cover;
         border-radius: 0;
     }
@@ -320,29 +338,48 @@ const { section } = Astro.props;
         letter-spacing: -0.02em;
     }
 
-    /* Description: always visible, below the photo, with a short line in the branch colour */
-    .member-more {
-        padding: 16px 4px 0;
+    /* Back of the card: role, name and the description */
+    .member-back {
+        transform: rotateY(180deg);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 8px;
+        padding: 22px;
+        background:
+            radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--tone) 45%, transparent), transparent 60%),
+            #0f172a;
     }
-    .member-more::before {
-        content: '';
-        display: block;
-        width: 28px;
-        height: 3px;
-        margin-bottom: 12px;
-        border-radius: 3px;
-        background: var(--tone);
+    .member-back-name {
+        margin: 0 0 4px;
+        color: #fff;
+        font-size: 1.3rem;
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
     }
     .member-summary {
-        margin: 0 0 8px;
-        color: var(--text-body);
-        font-size: 0.92rem;
-        line-height: 1.6;
+        margin: 0;
+        color: #e2e8f0;
+        font-size: 0.88rem;
+        line-height: 1.5;
     }
     .member-link {
-        color: var(--tone);
+        margin-top: 4px;
+        color: #fff;
         font-weight: 600;
-        font-size: 0.9rem;
+        font-size: 0.88rem;
+    }
+
+    /* Turn the card: keyboard focus, a tap on touch screens (.flipped, set by the script), or hover */
+    .member-card:is(:focus-visible, :has(:focus-visible), .flipped) .member-flip {
+        transform: rotateY(180deg);
+    }
+    @media (hover: hover) {
+        .member-card:hover .member-flip {
+            transform: rotateY(180deg);
+        }
     }
 
     /* Progress bar, only when the row scrolls */
@@ -389,31 +426,56 @@ const { section } = Astro.props;
         .member-name {
             font-size: 1.25rem;
         }
+        .member-back {
+            padding: 16px;
+            gap: 6px;
+        }
+        .member-back-name {
+            font-size: 1.1rem;
+        }
         .member-summary {
-            font-size: 0.88rem;
-            line-height: 1.5;
+            font-size: 0.78rem;
+            line-height: 1.42;
         }
     }
 
-    /* Less motion: no entrance movement */
+    /* Less motion: no entrance movement, and the back fades in instead of turning */
     @media (prefers-reduced-motion: reduce) {
         .member-card {
             transition: none !important;
             opacity: 1;
             translate: none;
         }
+        .member-flip {
+            transform: none !important;
+            transition: none;
+        }
+        .member-back {
+            transform: none;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+        .member-card:is(:focus-visible, :has(:focus-visible), .flipped) .member-back {
+            opacity: 1;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) and (hover: hover) {
+        .member-card:hover .member-back {
+            opacity: 1;
+        }
     }
 </style>
 
 <script>
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const noHover = window.matchMedia('(hover: none)');
 
     function setupCarousel(root: HTMLElement) {
         if (root.classList.contains('ready')) return;
 
         const track = root.querySelector<HTMLElement>('.member-track')!;
         const row = root.querySelector<HTMLElement>('.member-row')!;
-        const firstCard = root.querySelector<HTMLElement>('.member-card');
+        const cards = Array.from(root.querySelectorAll<HTMLElement>('.member-card'));
         const prev = root.querySelector<HTMLButtonElement>('.prev')!;
         const next = root.querySelector<HTMLButtonElement>('.next')!;
         const progress = root.querySelector<HTMLElement>('.progress-fill')!;
@@ -428,12 +490,22 @@ const { section } = Astro.props;
             progress.style.setProperty('--progress', max > 0 ? (track.scrollLeft / max).toFixed(3) : '1');
         }
 
-        const step = () => (firstCard?.offsetWidth ?? 260) * 2;
+        const step = () => (cards[0]?.offsetWidth ?? 260) * 2;
         prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: behavior() }));
         next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: behavior() }));
         track.addEventListener('scroll', update, { passive: true });
         new ResizeObserver(update).observe(row);
         new ResizeObserver(update).observe(track);
+
+        // Touch screens have no hover: a tap turns a card (and turns the others back)
+        cards.forEach((card) => {
+            card.addEventListener('click', (e) => {
+                if (!noHover.matches || (e.target as HTMLElement).closest('a')) return;
+                const isFlipped = card.classList.contains('flipped');
+                cards.forEach((other) => other.classList.remove('flipped'));
+                if (!isFlipped) card.classList.add('flipped');
+            });
+        });
 
         // Click-and-drag to scroll for mouse users
         let dragStartX = 0;
