@@ -16,15 +16,17 @@ import emmaJansen from '../assets/team/demo/emma-jansen.jpg';
 import noahBakker from '../assets/team/demo/noah-bakker.jpg';
 import hannaNovak from '../assets/team/demo/hanna-novak.jpg';
 
-// Team members per section. Every member answers the same questions:
-//   Informative (all): study (programme and year), interest (AI interest),
-//     project (a project or event they worked on; new members: what they want to work on, with isNew: true).
-//   Friendly (all): favourite (model, paper or algorithm, and why), offline (a skill outside computers).
-//   Optional: extra (one more fun line, e.g. "If I were a neural network, I'd be a..." or a hot take).
+// Team members per section. Each summary is a short paragraph (under 80 words).
+// Ask every member the same questions, so the cards are easy to compare:
+//   Informative (all): study programme and year, AI interest, a project or event they worked on
+//     (new members: what they want to work on).
+//   Friendly (all): favourite model, paper or algorithm and why; a skill outside computers.
+//   Optional: "If I were a neural network, I'd be a..." or a hot take.
 // To add a person:
 //   1. Put a portrait photo (3:4, at least 900 x 1200 px) in src/assets/team/.
 //   2. Import it at the top:  import jane from '../assets/team/jane.jpg';
-//   3. Add the member with photo: jane. Members without a photo get a neutral placeholder.
+//   3. Add the member:  { name: 'Jane Doe', role: 'Chair', summary: '...', photo: jane }
+// Members without a photo get a neutral placeholder.
 const teamSections = [
     {
         id: 'leaders',
@@ -35,22 +37,13 @@ const teamSections = [
             {
                 name: 'Daan Visser',
                 role: 'Team Lead',
-                study: 'MSc Artificial Intelligence, year 2',
-                interest: 'Reinforcement learning',
-                project: 'Led the team at Orbit Wars',
-                favourite: 'AlphaZero: it learned chess from nothing but the rules.',
-                offline: 'Plays bass in a jazz band',
-                extra: 'Hot take: tabs over spaces.',
+                summary: 'MSc Artificial Intelligence student in his second year, hooked on reinforcement learning. He led the team at Orbit Wars. His favorite algorithm is AlphaZero, because it learned chess from nothing but the rules. Away from the keyboard he plays bass in a jazz band. Hot take: tabs over spaces.',
                 photo: daanVisser,
             },
             {
                 name: 'Sofia Moreau',
                 role: 'Co-Lead',
-                study: 'MSc Computer Science, year 1',
-                interest: 'Multi-agent systems',
-                project: 'The Negotiation League',
-                favourite: 'Monte Carlo tree search: a simple idea that is absurdly strong.',
-                offline: 'Long-distance running',
+                summary: 'First-year MSc Computer Science student who loves multi-agent systems. She worked on our entry for the Negotiation League. Her favorite algorithm is Monte Carlo tree search: a simple idea that is absurdly strong. When she is not coding, she runs long distances.',
                 photo: sofiaMoreau,
             },
         ],
@@ -65,45 +58,25 @@ const teamSections = [
             {
                 name: 'Andrei Oprescu',
                 role: 'External Coordinator',
-                study: 'MSc Computer Science with Business Studies',
-                interest: 'Large language models',
-                project: 'Organize debating events on AI topics',
-                isNew: true,
-                favourite: '"Attention Is All You Need"',
-                offline: '[A skill outside computers]',
-                extra: "If I were a neural network, I'd be Opus 6.7.",
+                summary: 'MSc Computer Science with Business Studies student, interested in large language models. He wants to organize debating events on AI topics. His favorite paper is "Attention Is All You Need". "If I were a neural network, I\'d be Opus 6.7."',
                 photo: andreiOprescu,
             },
             {
                 name: 'Lotte de Jong',
                 role: 'Event Coordinator',
-                study: 'BSc Computer Science, year 2',
-                interest: 'Natural language processing',
-                project: 'Organized the spring hackathon',
-                favourite: 'word2vec: king − man + woman = queen still feels like magic.',
-                offline: 'Bakes sourdough bread',
+                summary: 'Second-year BSc Computer Science student with a soft spot for natural language processing. She organized our spring hackathon. Her favorite model is word2vec, because king − man + woman = queen still feels like magic. On weekends she bakes sourdough bread.',
                 photo: lotteDeJong,
             },
             {
                 name: 'Mateo Rossi',
                 role: 'Internal Coordinator',
-                study: 'BSc Data Science and AI, year 3',
-                interest: 'Computer vision',
-                project: 'Game nights and the agent tournament',
-                favourite: 'ResNet: skip connections made deep networks work.',
-                offline: 'Bouldering',
-                extra: 'Hot take: pineapple belongs on pizza.',
+                summary: 'Third-year BSc Data Science and AI student, into computer vision. He runs our game nights and the agent tournament. His favorite model is ResNet: skip connections made deep networks work. Off-screen he goes bouldering. Hot take: pineapple belongs on pizza.',
                 photo: mateoRossi,
             },
             {
                 name: 'Mei Tanaka',
                 role: 'Social Media Coordinator',
-                study: 'BSc Computer Science and Economics, year 1',
-                interest: 'Generative AI',
-                project: 'Start a speaker series with AI researchers',
-                isNew: true,
-                favourite: 'Diffusion models: pictures made from pure noise.',
-                offline: 'Plays the violin',
+                summary: 'First-year BSc Computer Science and Economics student, curious about generative AI. She is new to the team and wants to start a speaker series with AI researchers. Her favorite models are diffusion models, which make pictures from pure noise. She also plays the violin.',
                 photo: meiTanaka,
             },
         ],
@@ -117,44 +90,25 @@ const teamSections = [
             {
                 name: 'Lukas Weber',
                 role: 'Lead AI Engineer',
-                study: 'MSc Computer Science, year 2',
-                interest: 'Reinforcement learning',
-                project: 'Built our Orbit Wars agent',
-                favourite: 'PPO: boring, stable, and it wins.',
-                offline: 'Competitive table tennis',
-                extra: "If I were a neural network, I'd be a tiny MLP: small, fast and overconfident.",
+                summary: 'Second-year MSc Computer Science student who lives for reinforcement learning. He built our Orbit Wars agent. His favorite algorithm is PPO: boring, stable, and it wins. He plays competitive table tennis. "If I were a neural network, I\'d be a tiny MLP: small, fast and overconfident."',
                 photo: lukasWeber,
             },
             {
                 name: 'Emma Jansen',
                 role: 'AI Engineer',
-                study: 'MSc Artificial Intelligence, year 1',
-                interest: 'LLM agents',
-                project: 'Our bot for the Negotiation League',
-                favourite: 'Chain-of-thought prompting: asking a model to think first works.',
-                offline: 'Cooks huge pots of curry',
+                summary: 'First-year MSc Artificial Intelligence student who works on LLM agents. She built our bot for the Negotiation League. Her favorite trick is chain-of-thought prompting, because asking a model to think first really works. In her free time she cooks huge pots of curry.',
                 photo: emmaJansen,
             },
             {
                 name: 'Noah Bakker',
                 role: 'AI Engineer',
-                study: 'BSc Data Science and AI, year 3',
-                interest: 'Computer vision',
-                project: 'A hackathon model that counts bikes in Leiden',
-                favourite: 'YOLO: it really does only look once.',
-                offline: 'Woodworking',
-                extra: 'Hot take: most problems need a spreadsheet, not a neural network.',
+                summary: 'Third-year BSc Data Science and AI student, into computer vision. At a hackathon he built a model that counts bikes in Leiden. His favorite model is YOLO: it really does only look once. He does woodworking. Hot take: most problems need a spreadsheet, not a neural network.',
                 photo: noahBakker,
             },
             {
                 name: 'Hanna Novak',
                 role: 'AI Engineer',
-                study: 'BSc Computer Science, year 1',
-                interest: 'Reinforcement learning',
-                project: 'Help build the next Orbit Wars agent',
-                isNew: true,
-                favourite: 'Q-learning: the algorithm that made AI click for me.',
-                offline: 'Plays the piano',
+                summary: 'First-year BSc Computer Science student, excited about reinforcement learning. She is new and wants to help build the next Orbit Wars agent. Her favorite algorithm is Q-learning, the one that made AI click for her. She plays the piano.',
                 photo: hannaNovak,
             },
         ],

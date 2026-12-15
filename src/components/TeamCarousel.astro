@@ -2,29 +2,10 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 
-/**
- * Every member answers the same questions, so the cards are easy to compare.
- * Informative (all): study, AI interest, project.
- * Friendly (all): favourite model/paper/algorithm, skill outside computers.
- * Optional: one extra fun line, such as "If I were a neural network, I'd be a..." or a hot take.
- */
 interface TeamMember {
     name: string;
     role: string;
-    /** Study programme and year, e.g. "MSc Computer Science, year 1". */
-    study: string;
-    /** AI interest, e.g. "Reinforcement learning". */
-    interest: string;
-    /** A project or event they worked on. New members: what they want to work on (set isNew). */
-    project: string;
-    /** New member: the project line reads "Wants to" instead of "Worked on". */
-    isNew?: boolean;
-    /** Favourite model, paper or algorithm, and why, in a few words. */
-    favourite: string;
-    /** A skill outside computers: an instrument, a sport, cooking. */
-    offline: string;
-    /** Optional extra fun line. */
-    extra?: string;
+    summary: string;
     photo?: ImageMetadata;
     /** Focus point for the photo crop, as CSS object-position (e.g. "50% 30%"). */
     photoPosition?: string;
@@ -98,14 +79,7 @@ const { section } = Astro.props;
                             <span class="member-role">{member.role}</span>
                             <h4 class="member-name">{member.name}</h4>
                             <div class="member-more">
-                                <dl class="member-facts">
-                                    <dt>Studies</dt><dd>{member.study}</dd>
-                                    <dt>AI interest</dt><dd>{member.interest}</dd>
-                                    <dt>{member.isNew ? 'Wants to' : 'Worked on'}</dt><dd>{member.project}</dd>
-                                    <dt>Favorite</dt><dd>{member.favourite}</dd>
-                                    <dt>Offline</dt><dd>{member.offline}</dd>
-                                </dl>
-                                {member.extra && <p class="member-extra">{member.extra}</p>}
+                                <p class="member-summary">{member.summary}</p>
                                 {member.linkedin && (
                                     <a class="member-link" href={member.linkedin} target="_blank" rel="noopener">
                                         LinkedIn <span aria-hidden="true">→</span>
@@ -384,36 +358,11 @@ const { section } = Astro.props;
         transform: translateY(24px);
         transition: max-height 0.6s var(--ease-out), opacity 0.3s ease, transform 0.6s var(--ease-out);
     }
-    /* Same five questions on every card, as label + answer rows */
-    .member-facts {
-        display: grid;
-        grid-template-columns: 5.6rem 1fr;
-        gap: 6px 10px;
-        margin: 10px 0 8px;
-        font-size: 0.85rem;
-        line-height: 1.4;
-    }
-    .member-facts dt {
-        padding-top: 0.15em;
-        color: color-mix(in srgb, var(--tone) 55%, #fff);
-        font-family: var(--font-mono);
-        font-size: 0.68rem;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-    }
-    .member-facts dd {
-        margin: 0;
+    .member-summary {
+        margin: 4px 0 8px;
         color: #e2e8f0;
-    }
-    .member-extra {
-        margin: 0 0 8px;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.15);
-        color: #cbd5e1;
-        font-size: 0.85rem;
-        font-style: italic;
-        line-height: 1.4;
+        font-size: 0.95rem;
+        line-height: 1.55;
     }
     .member-link {
         color: #c7c5ff;
@@ -432,7 +381,7 @@ const { section } = Astro.props;
         width: var(--card-open-w);
     }
     .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-more {
-        max-height: 26rem;
+        max-height: 20rem;
         opacity: 1;
         transform: none;
         /* Opening is slower than closing */
@@ -458,7 +407,7 @@ const { section } = Astro.props;
             box-shadow: 0 34px 60px -28px rgba(15, 23, 42, 0.65);
         }
         .member-card:hover .member-more {
-            max-height: 26rem;
+            max-height: 20rem;
             opacity: 1;
             transform: none;
             /* Opening is slower than closing */
@@ -525,6 +474,10 @@ const { section } = Astro.props;
         .member-card:is(:focus-visible, :has(:focus-visible), .open) .member-name {
             font-size: 1.5rem;
         }
+        .member-summary {
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
         /* The open card is small here, so the text goes higher: the fade goes higher too */
         .member-shade::after {
             background: linear-gradient(
@@ -534,17 +487,6 @@ const { section } = Astro.props;
                 rgba(15, 23, 42, 0.6) 82%,
                 rgba(15, 23, 42, 0.15) 100%
             );
-        }
-        .member-facts {
-            grid-template-columns: 4.8rem 1fr;
-            gap: 4px 8px;
-            font-size: 0.78rem;
-        }
-        .member-facts dt {
-            font-size: 0.62rem;
-        }
-        .member-extra {
-            font-size: 0.78rem;
         }
     }
 
