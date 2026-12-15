@@ -252,7 +252,8 @@ const { section } = Astro.props;
         height: 100%;
         margin: 0;
         transform-style: preserve-3d;
-        transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1);
+        /* Flip speed: a smaller number turns faster */
+        transition: transform 0.55s cubic-bezier(0.45, 0, 0.2, 1);
     }
     .member-face {
         position: absolute;
